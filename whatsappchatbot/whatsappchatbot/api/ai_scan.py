@@ -118,32 +118,50 @@ def _get_provider(provider_name=None):
 
 
 def _read_input_file(file_url=None, file_data=None, filename=None, mime_type=None):
-	uploaded_file = getattr(frappe.request, "files", {}).get("file")
-	if uploaded_file:
-		content = uploaded_file.stream.read()
-		return _validate_file(content, uploaded_file.filename, uploaded_file.mimetype)
+    # Website/API upload: request context may not exist in background jobs.
+    try:
+        request = frappe.request
+        uploaded_file = getattr(request, "files", {}).get("file")
+    except (RuntimeError, AttributeError):
+        uploaded_file = None
 
-	if file_data:
-		try:
-			content = base64.b64decode(file_data, validate=True)
-		except (ValueError, TypeError) as exc:
-			frappe.throw(frappe._("file_data must be valid base64: {0}").format(exc))
-		return _validate_file(content, filename, mime_type)
+    if uploaded_file:
+        content = uploaded_file.stream.read()
+        return _validate_file(content, uploaded_file.filename, uploaded_file.mimetype)
 
-	if file_url:
-		if file_url.startswith("/private/files/") or file_url.startswith("/files/"):
-			return _read_local_frappe_file(file_url, filename, mime_type)
-		if not file_url.startswith("https://"):
-			frappe.throw(frappe._("file_url must use HTTPS."))
-		try:
-			with urlopen(Request(file_url, headers={"Accept": "*/*"}), timeout=30) as response:
-				content = response.read(MAX_FILE_SIZE + 1)
-				response_type = response.headers.get_content_type()
-		except (HTTPError, URLError) as exc:
-			frappe.throw(frappe._("Could not download file_url: {0}").format(exc))
-		return _validate_file(content, filename, mime_type or response_type)
+    if file_data:
+        try:
+            content = base64.b64decode(file_data, validate=True)
+        except (ValueError, TypeError) as exc:
+            frappe.throw(
+                frappe._("file_data must be valid base64: {0}").format(exc)
+            )
+        return _validate_file(content, filename, mime_type)
 
-	frappe.throw(frappe._("Upload a file using the file field, file_data, or file_url."))
+    if file_url:
+        if file_url.startswith(("/private/files/", "/files/")):
+            return _read_local_frappe_file(file_url, filename, mime_type)
+
+        if not file_url.startswith("https://"):
+            frappe.throw(frappe._("file_url must use HTTPS."))
+
+        try:
+            with urlopen(
+                Request(file_url, headers={"Accept": "*/*"}),
+                timeout=30
+            ) as response:
+                content = response.read(MAX_FILE_SIZE + 1)
+                response_type = response.headers.get_content_type()
+        except (HTTPError, URLError) as exc:
+            frappe.throw(
+                frappe._("Could not download file_url: {0}").format(exc)
+            )
+
+        return _validate_file(content, filename, mime_type or response_type)
+
+    frappe.throw(
+        frappe._("Upload a file using the file field, file_data, or file_url.")
+    )
 
 
 def _read_local_frappe_file(file_url, filename=None, mime_type=None):

@@ -32,6 +32,14 @@ app_license = "mit"
 
 # Includes in <head>
 # ------------------
+doc_events = {
+    "WhatsApp Message": {
+        "on_update": (
+            "whatsappchatbot.whatsappchatbot.api."
+            "whatsapp_prescription.on_whatsapp_message_update"
+        )
+    }
+}
 
 # include js, css files in header of desk.html
 # app_include_css = "/assets/whatsappchatbot/css/whatsappchatbot.css"
