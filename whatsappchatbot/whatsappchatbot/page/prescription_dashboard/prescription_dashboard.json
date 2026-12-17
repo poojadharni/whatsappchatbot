@@ -1,0 +1,9 @@
+{
+  "doctype": "Page",
+  "name": "prescription-dashboard",
+  "page_name": "prescription-dashboard",
+  "title": "Prescription Dashboard",
+  "module": "Whatsappchatbot",
+  "standard": "Yes",
+  "roles": []
+}

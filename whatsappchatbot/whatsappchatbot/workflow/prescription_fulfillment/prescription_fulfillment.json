@@ -1,0 +1,75 @@
+{
+ "document_type": "Prescription",
+ "doctype": "Workflow",
+ "is_active": 1,
+ "name": "Prescription Fulfillment",
+ "owner": "Administrator",
+ "send_email_alert": 0,
+ "states": [
+  {
+   "allow_edit": "System Manager",
+   "doc_status": "0",
+   "state": "Pending"
+  },
+  {
+   "allow_edit": "System Manager",
+   "doc_status": "0",
+   "state": "Ordered"
+  },
+  {
+   "allow_edit": "System Manager",
+   "doc_status": "0",
+   "state": "Collected"
+  },
+  {
+   "allow_edit": "System Manager",
+   "doc_status": "0",
+   "state": "Completed"
+  },
+  {
+   "allow_edit": "System Manager",
+   "doc_status": "0",
+   "state": "Cancelled"
+  }
+ ],
+ "transitions": [
+  {
+   "action": "Order",
+   "allowed": "System Manager",
+   "next_state": "Ordered",
+   "state": "Pending"
+  },
+  {
+   "action": "Cancel",
+   "allowed": "System Manager",
+   "next_state": "Cancelled",
+   "state": "Pending"
+  },
+  {
+   "action": "Mark Collected",
+   "allowed": "System Manager",
+   "next_state": "Collected",
+   "state": "Ordered"
+  },
+  {
+   "action": "Cancel",
+   "allowed": "System Manager",
+   "next_state": "Cancelled",
+   "state": "Ordered"
+  },
+  {
+   "action": "Complete",
+   "allowed": "System Manager",
+   "next_state": "Completed",
+   "state": "Collected"
+  },
+  {
+   "action": "Cancel",
+   "allowed": "System Manager",
+   "next_state": "Cancelled",
+   "state": "Collected"
+  }
+ ],
+ "workflow_name": "Prescription Fulfillment",
+ "workflow_state_fieldname": "status"
+}
