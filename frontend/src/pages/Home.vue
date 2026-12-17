@@ -199,7 +199,9 @@ export default {
       const parentWindow = window.parent
       const parentDocument = parentWindow.document
       const syncTheme = () => {
-        this.isDarkMode = parentDocument.documentElement.getAttribute('data-theme') === 'dark'
+        const root = parentDocument.documentElement
+        const theme = root.getAttribute('data-theme') || root.getAttribute('data-theme-mode')
+        this.isDarkMode = theme === 'dark'
       }
       syncTheme()
       this.themeObserver = new parentWindow.MutationObserver(syncTheme)
@@ -228,23 +230,29 @@ export default {
   methods: {
     toggleTheme() {
       const theme = this.isDarkMode ? 'light' : 'dark'
-      this.isDarkMode = theme === 'dark'
       try {
-        const desk = window.parent?.frappe || window.frappe
-        const root = window.parent.document.documentElement
+        const parentWindow = window.parent
+        const root = parentWindow.document.documentElement
+        const desk = parentWindow.frappe
+
+        // Frappe applies its Desk theme to the parent document. Set the mode
+        // first, then use its API so the whole Desk (not just this iframe) updates.
+        root.setAttribute('data-theme-mode', theme)
         if (desk?.ui?.set_theme) {
-          root.setAttribute('data-theme-mode', theme)
           desk.ui.set_theme(theme)
-          if (desk.xcall) {
-            desk.xcall('frappe.core.doctype.user.user.switch_theme', {
-              theme: theme === 'dark' ? 'Dark' : 'Light',
-            }).catch(() => {})
-          }
         } else {
-          window.localStorage.setItem('prescription-dashboard-theme', theme)
+          root.setAttribute('data-theme', theme)
+        }
+        this.isDarkMode = theme === 'dark'
+
+        if (desk?.xcall) {
+          desk.xcall('frappe.core.doctype.user.user.switch_theme', {
+            theme: theme === 'dark' ? 'Dark' : 'Light',
+          }).catch(() => {})
         }
       } catch (error) {
-        // Keep the dashboard toggle working if the Desk theme API is unavailable.
+        // If the parent Desk cannot be accessed, keep the dashboard usable.
+        this.isDarkMode = theme === 'dark'
       }
     },
     filterByCard(filter) {
