@@ -81,7 +81,7 @@
    "fieldtype": "Select",
    "in_list_view": 1,
    "label": "Status",
-   "options": "Pending\nOrdered\nCollected\nCompleted\nCancelled"
+   "options": "Pending\nOrder ready\nCompleted\nCancelled"
   },
   {
    "fieldname": "column_break_oqmc",
@@ -123,8 +123,9 @@
  ],
  "grid_page_length": 50,
  "index_web_pages_for_search": 1,
+ "link_display_mode": "Search",
  "links": [],
- "modified": "2026-12-17 13:05:04.974345",
+ "modified": "2026-12-17 17:56:57.616072",
  "modified_by": "Administrator",
  "module": "Whatsappchatbot",
  "name": "Prescription",
